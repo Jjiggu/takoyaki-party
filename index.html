@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1c2145">
+<title>타코야끼 홈파티 초대장</title>
+<!-- 카톡 미리보기. 주소는 일부러 넣지 않음. 날짜를 바꾸면 여기와 og.png도 함께 수정 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="타코야끼 홈파티에 초대합니다">
+<meta property="og:description" content="12월 18일 금요일 오후 7시, 문어 셰프가 기다려요">
+<meta property="og:image" content="https://jjiggu.github.io/takoyaki-party/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%23e8344a' d='M2 1h4v1h1v4H1V2h1zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6z'/><path fill='%231a1226' d='M2 3h1v2H2zM5 3h1v2H5z'/></svg>">
+<style>
+@font-face{font-family:Galmuri11;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Galmuri11;font-weight:700;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2) format("woff2");font-display:swap}
+:root{--ink:#1a1226;--sky:#1c2145;--red:#e8344a;--deep:#a81b38;--cream:#fff3dc;--gold:#ffd166;--iron:#34323f;
+  --u:min(1vw,4.8px)} /* 장면 폭의 1% */
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--sky)}
+body{font:16px/1.6 Galmuri11,ui-monospace,monospace;color:var(--cream);max-width:480px;margin:auto;overflow-x:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100%;image-rendering:pixelated}
+button,input{font:inherit;color:inherit;border-radius:0;-webkit-appearance:none;appearance:none}
+button{cursor:pointer;touch-action:manipulation;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+.scene{position:relative}
+.scene>*:not(canvas){position:absolute}
+header{inset:calc(6*var(--u)) 0 auto;text-align:center;line-height:1.25;pointer-events:none}
+header p{font-size:max(14px,calc(4*var(--u)));color:var(--gold)}
+h1{font-size:calc(10*var(--u));text-shadow:calc(.8*var(--u)) calc(.8*var(--u)) 0 var(--deep)}
+/* 좌표는 180x258 캔버스 기준 비율 */
+.sign{left:12.2%;width:57.8%;top:21.7%;height:10.9%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;color:var(--gold);white-space:nowrap;pointer-events:none}
+.sign small{font-size:calc(3.2*var(--u));color:var(--cream)}
+.sign b{font-size:calc(6.2*var(--u))}
+#awning{left:3.3%;width:75.6%;top:32.6%;height:9.2%}
+#octo{left:25%;width:32%;top:42.6%;height:19.4%}
+#say{left:41%;bottom:58.5%;transform:translateX(-50%);width:max-content;max-width:70%;background:var(--cream);color:var(--ink);padding:6px 12px;font-size:15px;line-height:1.4;box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 -4px var(--ink),0 4px var(--ink);pointer-events:none}
+#say:empty{visibility:hidden}
+#say::after{content:"";position:absolute;left:50%;bottom:-12px;width:8px;height:8px;background:var(--cream);box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 4px var(--ink)}
+
+#names{inset:0;overflow:hidden;pointer-events:none}
+#names span{position:absolute;transform:translate(-50%,-100%);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 4px;font-size:12px;line-height:1.25;background:#1a1226cc}
+#names .me{background:var(--gold);color:var(--ink);z-index:1}
+#crowd{background:#3b3650;text-align:center;padding:4px 16px 14px;color:var(--gold)}
+section{padding:28px 20px}
+h2{font-size:24px;line-height:1.3;text-align:center}
+.grill{background:#252a52;text-align:center}
+.grill>p{margin:6px 0 18px}
+.pan{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--iron);padding:14px 8px;margin:0 4px;box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 -4px var(--ink),0 4px var(--ink),0 12px #14162f}
+.ball{min-width:0;min-height:136px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ball canvas{width:84px;height:84px}
+.ball span{font-size:13px;line-height:1.35;color:#c9c5d8}
+.ball b{display:block;color:var(--gold)}
+.ball.done span{color:var(--cream)}
+.ball.flip canvas{animation:flip .7s steps(6)}
+@keyframes flip{30%{transform:translateY(-26px) scaleY(.5)}60%{transform:translateY(-14px) scaleY(1)}80%{transform:translateY(0) scaleY(.85)}}
+.skip{margin-top:22px;padding:10px 16px;text-decoration:underline;text-underline-offset:5px}
+
+.card{background:var(--red)}
+.ticket{background:var(--cream);color:var(--ink);padding:24px 18px;margin:0 4px;box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 -4px var(--ink),0 4px var(--ink)}
+.ticket p{text-align:center;margin:6px 0 16px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;border-top:4px dotted var(--deep);padding-top:18px}
+dt{color:var(--deep);font-weight:700}
+.left{margin-top:18px;background:var(--ink);color:var(--gold);text-align:center;padding:10px;font-weight:700}
+
+form{padding:32px 24px calc(48px + env(safe-area-inset-bottom));text-align:center}
+label{display:block;margin:14px 0 6px;text-align:left}
+input{width:100%;padding:12px;background:var(--cream);color:var(--ink);border:4px solid var(--ink)}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 4px 18px}
+.answers button{padding:14px 4px;font-weight:700;font-size:18px;background:var(--red);box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 -4px var(--ink),0 4px var(--ink),inset 0 -5px var(--deep)}
+.answers button+button{background:#4a5080;box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 -4px var(--ink),0 4px var(--ink),inset 0 -5px #343963}
+.answers button:active{transform:translateY(3px)}
+.answers button:disabled{opacity:.5;cursor:default}
+#result{min-height:3.2em;color:var(--gold)}
+
+.flake{position:fixed;top:-20px;width:12px;height:4px;background:#e9b48a;pointer-events:none;animation:fall linear forwards}
+.flake:nth-child(3n){background:#c98056;width:8px}
+@keyframes fall{to{transform:translate(40px,105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.ball.flip canvas{animation:none}}
+</style>
+</head>
+<body>
+
+<main>
+  <div class="scene">
+    <canvas id="stage" width="180" height="258" aria-hidden="true"></canvas>
+    <header><p><span data-p="host"></span>의 초대</p><h1>타코야끼 홈파티</h1></header>
+    <div class="sign"><small data-left-label>파티까지</small><b data-left></b></div>
+    <div id="names"></div>
+    <button id="awning" aria-label="등불 켜고 끄기"></button>
+    <button id="octo" aria-label="문어 셰프에게 말 걸기"></button>
+    <div id="say" role="status">나를 눌러봐!</div>
+  </div>
+
+  <p id="crowd" role="status" hidden></p>
+  <section class="grill">
+    <h2>타코야끼를 뒤집어 줘!</h2>
+    <p>한 알에 초대 정보가 하나씩 <span id="count">0/6</span></p>
+    <div class="pan" id="pan"></div>
+    <button class="skip" id="skip">바로 보기</button>
+  </section>
+
+  <div id="invite" tabindex="-1" hidden>
+    <section class="card">
+      <div class="ticket">
+        <h2>초대장</h2>
+        <p>따끈할 때 같이 먹어요</p>
+        <dl>
+          <dt>언제</dt><dd><span data-p="date"></span> <span data-p="time"></span></dd>
+          <dt>어디서</dt><dd data-p="place"></dd>
+          <dt>누가</dt><dd data-p="host"></dd>
+          <dt>준비물</dt><dd data-p="bring"></dd>
+        </dl>
+        <div class="left"><span data-left-label>파티까지</span> <span data-left></span></div>
+      </div>
+    </section>
+    <form id="rsvp">
+      <h2>올 수 있어?</h2>
+      <label for="name">이름 (내 캐릭터 위에 보여요)</label>
+      <input id="name" name="name" required maxlength="20" autocomplete="name" placeholder="이름을 적어줘">
+      <div class="answers">
+        <button type="button" value="갈게요">갈게요!</button>
+        <button type="button" value="못 가요">못 가요</button>
+      </div>
+      <p id="result" role="status"></p>
+    </form>
+  </div>
+</main>
+
+<script>
+// ───── 파티 정보: 여기만 고치면 됨 (카톡 미리보기 문구는 맨 위 og: 태그) ─────
+const PARTY = {
+  start: '2026-12-18T19:00:00+09:00',
+  place: '문정역 마에스트로 1609호 아지트',
+  host: 'Eddie',
+  bring: '편안한 복장',
+  RSVP_URL: 'https://script.google.com/macros/s/AKfycbzI53idXkl7OAjm5P0S9y5UwYoQW4zwuEMMlHvMN_R1mtCXbZelFkcYPsdkIEe5DPowoQ/exec', // rsvp.gs를 웹 앱으로 배포한 주소 (https://script.google.com/macros/s/…/exec)
+};
+
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const start = new Date(PARTY.start), seoul = { timeZone: 'Asia/Seoul' };
+PARTY.date = start.toLocaleDateString('ko-KR', { ...seoul, month: 'long', day: 'numeric', weekday: 'long' });
+PARTY.time = start.toLocaleTimeString('ko-KR', { ...seoul, hour: 'numeric' });
+$$('[data-p]').forEach(el => el.textContent = PARTY[el.dataset.p]);
+
+// ───── 남은 시간 ─────
+function left(ms) {
+  if (ms <= 0) return null;
+  const s = Math.ceil(ms / 1000), p = n => String(n).padStart(2, '0');
+  return `${Math.floor(s / 86400)}일 ${p(Math.floor(s / 3600) % 24)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
+}
+console.assert(left(0) === null && left(-1) === null, 'left: 시작 후');
+console.assert(left(1000) === '0일 00:00:01', 'left: 1초 전');
+console.assert(left(((14 * 24 + 20) * 3600 + 62) * 1000) === '14일 20:01:02', 'left: 14일 전');
+function tickClock() {
+  const t = left(start - Date.now());
+  $$('[data-left]').forEach(el => el.textContent = t || '파티 중!');
+  $$('[data-left-label]').forEach(el => el.hidden = !t);
+}
+tickClock(); setInterval(tickClock, 1000);
+
+// ───── 픽셀 그리기 도구 ─────
+const C = { ink:'#1a1226', red:'#e8344a', deep:'#a81b38', pink:'#ff9aa2', cream:'#fff3dc', gold:'#e8963a', crust:'#b5652a',
+  sauce:'#5e2413', green:'#2f8f4e', batter:'#f6dfa8', lamp:'#ffd166', wood:'#8a5228', plank:'#6e3f1e', beam:'#c98445', navy:'#244a8a', navy2:'#1b3768' };
+const brush = g => {
+  const r = (c, x, y, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const ell = (c, cx, cy, rx, ry) => { for (let d = -ry; d <= ry; d++) { const h = Math.round(rx * Math.sqrt(1 - (d / (ry + .5)) ** 2)); r(c, cx - h, cy + d, 2 * h + 1); } };
+  return { r, ell };
+};
+// 그린 뒤 바깥쪽에 1픽셀 외곽선을 두른 캔버스를 돌려준다
+function sprite(w, h, draw) {
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d');
+  draw(brush(g));
+  const a = g.getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 0;
+  g.fillStyle = C.ink;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
+    if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) g.fillRect(x, y, 1, 1);
+  return c;
+}
+
+// ───── 스프라이트 ─────
+const octoArt = (up, blink, happy) => sprite(64, 50, ({ r, ell }) => {
+  // 꼬치 든 왼팔
+  r('#e8c37a', 8, 14, 1, 18); ell(C.gold, 8, 10, 5, 5); r(C.sauce, 5, 6, 7, 4); r(C.green, 7, 7); r(C.green, 10, 8); r(C.cream, 6, 8, 2); r(C.cream, 9, 6, 2);
+  r(C.red, 6, 24, 5, 12); r(C.red, 8, 32, 12, 5); r(C.pink, 10, 26, 1, 2); r(C.pink, 10, 30, 1, 2);
+  // 흔드는 오른팔
+  if (up) { r(C.red, 45, 30, 9, 5); r(C.red, 52, 20, 5, 14); r(C.red, 54, 15, 5, 7); r(C.pink, 52, 22, 1, 2); r(C.pink, 52, 26, 1, 2); }
+  else { r(C.red, 45, 30, 11, 5); r(C.red, 54, 24, 5, 10); r(C.red, 57, 21, 5, 6); r(C.pink, 54, 26, 1, 2); }
+  // 머리와 몸
+  ell(C.red, 32, 20, 17, 17); r(C.red, 16, 22, 33, 27); r(C.deep, 46, 22, 3, 27); r(C.deep, 44, 34, 2, 15); ell('#ff6b74', 24, 8, 4, 1); r('#ff6b74', 20, 9, 5, 2);
+  // 머리띠
+  r(C.cream, 16, 12, 33, 5); for (let i = 0; i < 6; i++) r(C.navy, 18 + i * 5, 13 + i % 2, 3, 2);
+  r(C.cream, 49, 10, 5, 3); r(C.cream, 49, 15, 4, 4); r(C.navy, 51, 11, 2); r(C.navy, 50, 17, 2);
+  // 얼굴
+  for (const x of [21, 37]) {
+    if (happy) { r(C.ink, x, 24, 2, 2); r(C.ink, x + 1, 22, 4, 2); r(C.ink, x + 4, 24, 2, 2); }
+    else if (blink) r(C.ink, x, 25, 6, 2);
+    else { r(C.ink, x + 1, 20, 4, 9); r(C.ink, x, 21, 6, 7); r(C.cream, x + 1, 22, 2, 2); r(C.cream, x + 4, 26); }
+  }
+  r(C.pink, 17, 30, 4, 2); r(C.pink, 43, 30, 4, 2);
+  if (happy) { r(C.ink, 28, 29, 8, 2); r(C.ink, 29, 31, 6, 3); r(C.pink, 30, 32, 4, 2); }
+  else { ell(C.deep, 32, 32, 3, 3); r(C.ink, 31, 31, 3, 3); }
+});
+const octos = {};
+const octoFrame = (u, b, h) => octos[[u, b, h]] ||= octoArt(u, b, h);
+const tentacle = sprite(11, 15, ({ r }) => { r(C.red, 1, 1, 9, 10); r(C.red, 2, 11, 7, 2); r(C.red, 3, 13, 5); r(C.deep, 8, 2, 2, 9); r(C.pink, 3, 8, 2, 2); r(C.pink, 4, 4, 2, 2); });
+const lantern = [0, 1].map(on => sprite(17, 21, ({ r, ell }) => {
+  ell(on ? '#ff5a4d' : C.deep, 8, 10, 6, 6); if (on) ell(C.lamp, 8, 10, 3, 4);
+  for (const y of [7, 10, 13]) r(on ? '#c9283c' : '#7a1229', 3, y, 11); r(C.ink, 5, 3, 7, 2); r(C.ink, 5, 16, 7, 2); r(C.lamp, 8, 18, 1, 2);
+}));
+const ballArt = [
+  ({ r, ell }) => { ell('#17151f', 14, 14, 12, 12); ell(C.batter, 14, 15, 10, 9); ell('#fff0c9', 12, 12, 5, 3); r(C.red, 13, 14, 5, 4); r(C.pink, 14, 15, 2, 2); r(C.green, 8, 17, 2); r(C.green, 19, 11, 2); r(C.green, 10, 21, 2); },
+  ({ r, ell }) => { ell('#17151f', 14, 14, 12, 12); ell(C.crust, 14, 14, 10, 10); ell(C.gold, 13, 13, 9, 8); ell('#ffc069', 10, 9, 3, 2); r(C.crust, 17, 16, 3, 2); r(C.crust, 9, 18, 2); },
+  ({ r, ell }) => { ballArt[1]({ r, ell }); ell(C.sauce, 14, 10, 8, 5); r(C.sauce, 8, 15, 3, 3); r(C.sauce, 15, 15, 4, 4); r('#8a3d22', 9, 7, 4);
+    for (let i = 0; i < 7; i++) r(C.cream, 7 + i * 2, 9 + (i % 2) * 3, 2, 2); r(C.green, 10, 7, 2); r(C.green, 16, 8, 2); r(C.green, 13, 14, 2); r(C.green, 19, 12); r('#e9b48a', 12, 4, 5, 2); r('#f7d3b0', 13, 3, 2); },
+];
+
+// ───── 참석자 캐릭터: 이름으로 머리·옷·피부 조합을 정해서 언제 봐도 같은 모습 ─────
+const guestArt = (n, stride) => sprite(26, 36, ({ r }) => {
+  const skin = ['#ffd9b3', '#f0b98a', '#c98a5a'][n % 3], hair = ['#3a2430', '#7a4a2a', '#d9a441', '#8d5fc4', '#3f7f8c'][n % 5];
+  const top = ['#ffd166', '#6fc3df', '#ff8fa3', '#7bd389', '#fff3dc', '#f2855a', '#a59bf0'][n % 7], style = n % 4, shade = '#00000026';
+  if (style === 1) r(hair, 3, 9, 5, 17);                         // 긴 머리
+  if (style === 2) r(hair, 2, 2, 7, 6);                          // 똥머리
+  r(skin, 6, 6, 14, 14); r(skin, 7, 5, 12, 16);
+  if (style === 3) { r(top, 6, 2, 12, 2); r(top, 5, 4, 15, 4); r(top, 18, 7, 6, 2); r(C.cream, 5, 8, 13); r(hair, 5, 9, 3, 6); } // 모자
+  else { r(hair, 6, 2, 12, 2); r(hair, 5, 4, 15, 4); r(hair, 4, 6, 4, 9); r(hair, 14, 8, 4); }
+  for (const x of [12, 17]) { r(C.ink, x, 11, 2, 4); r(C.cream, x, 11); }
+  r(C.pink, 9, 16, 3, 2); r(C.pink, 18, 16, 2, 2); r('#a3472f', 14, 16); r('#a3472f', 15, 17, 2); r('#a3472f', 17, 16);
+  r(top, 8, 21, 10, 8); r(shade, 8, 27, 10, 2);
+  const arm = stride ? 9 : 12; r(shade, arm, 22, 3, 3); r(skin, arm, 25, 3, 3);
+  const pants = '#3d4a8a';
+  if (stride) { r(pants, 7, 29, 4, 2); r(pants, 15, 29, 4, 3); r(C.cream, 5, 31, 4, 2); r(C.cream, 15, 32, 5, 2); }
+  else { r(pants, 8, 29, 4, 3); r(pants, 14, 29, 4, 3); r(C.cream, 8, 32, 5, 2); r(C.cream, 14, 32, 5, 2); }
+});
+const guestFrames = {};
+let guests = [], me = null;
+// ponytail: 길이 좁아 화면에는 30명까지만, 인원 문구는 실제 숫자
+function setGuests(names, joined) {
+  names = Array.isArray(names) ? names.map(String) : [];
+  const shown = names.slice(0, 30);
+  if (joined && !shown.includes(joined)) shown.splice(29, 1, joined);
+  guests = shown.map((name, i) => guests.find(p => p.name === name) || {
+    name, n: [...name].reduce((h, c) => (h * 31 + c.codePointAt()) % 99991, 7), tag: document.createElement('span'),
+    x: name === joined ? -24 : (i * 67 + 12) % 154, y: 224 + (i * 7) % 30, dir: name === joined || i % 2 ? 1 : -1, wait: 0,
+  });
+  me = guests.find(p => p.name === joined) || null;
+  if (me) me.y = 256; // 맨 앞줄이라 가려지지 않는다
+  if (me && calm) me.x = 77;
+  for (const p of guests) { p.tag.textContent = p.name; p.tag.className = p === me ? 'me' : ''; }
+  $('#names').replaceChildren(...guests.map(p => p.tag));
+  $('#crowd').hidden = !names.length;
+  $('#crowd').textContent = `지금까지 ${names.length}명이 온대요!`;
+  draw();
+}
+function walk() {
+  for (const p of guests) {
+    if (p.wait) { p.wait--; continue; }
+    p.x += p.dir * (p.n % 2 ? .8 : 1.1);
+    if (p.x > 154) p.dir = -1; else if (p.x < 0) p.dir = 1;
+    else if (Math.random() < .015) { p.wait = 10 + Math.random() * 20 | 0; if (Math.random() < .5) p.dir *= -1; }
+  }
+}
+function drawGuests() {
+  for (const p of [...guests].sort((a, b) => a.y - b.y)) {
+    const stride = !p.wait && !calm && (t >> 1) + p.n & 1, art = guestFrames[[p.n, stride]] ||= guestArt(p.n, stride), x = Math.round(p.x);
+    r('#2a2540', x + 4, p.y - 3, 18, 4);
+    g.save(); g.translate(x + (p.dir < 0 ? 26 : 0), p.y - 35); g.scale(p.dir, 1); g.drawImage(art, 0, 0); g.restore();
+    p.tag.style.left = `${(x + 13) / 1.8}%`; p.tag.style.top = `${(p.y - 35) / 2.58}%`;
+  }
+}
+
+// ───── 포장마차 장면 ─────
+const g = $('#stage').getContext('2d'), { r, ell } = brush(g);
+const bg = Object.assign(document.createElement('canvas'), { width: 180, height: 258 });
+{
+  const b = brush(bg.getContext('2d'));
+  b.r('#1c2145', 0, 0, 180, 258); b.r('#252a58', 0, 92, 180, 60); b.r('#30336a', 0, 130, 180, 66);
+  b.ell('#fff0c0', 160, 70, 9, 9); b.ell('#e8d69a', 163, 73, 2, 2); b.r('#e8d69a', 155, 67, 3, 2);
+  [[0, 112, 22], [18, 132, 16], [34, 118, 20], [108, 124, 22], [128, 106, 20], [146, 126, 16], [160, 114, 20]].forEach(([x, y, w], k) => {
+    b.r('#151938', x, y, w, 90);
+    for (let j = 0; j < 14; j++) for (let i = 0; i < (w - 4) / 5; i++) if ((i * 7 + j * 5 + k * 3) % 4 === 0) b.r('#f2c75c', x + 3 + i * 5, y + 4 + j * 6, 2, 3);
+  });
+  b.r('#3b3650', 0, 194, 180, 64); b.r('#524b6b', 0, 194, 180, 2);
+  for (let i = 0; i < 12; i++) b.r('#2d2940', (i * 37) % 176, 199 + (i * 23) % 56, 7, 1);
+}
+const stars = Array.from({ length: 26 }, (_, i) => [(i * 67 + 11) % 178, 3 + (i * 29) % 84, i % 5]);
+let t = 0, lit = 1, jump = 0, happyUntil = 0, banner;
+
+function draw() {
+  g.drawImage(bg, 0, 0);
+  for (const [x, y, p] of stars) if ((t >> 2) % 5 !== p) r(p % 2 ? '#8f96d6' : C.cream, x, y);
+  // 꼬마전구
+  for (let x = 0; x < 180; x++) r(C.ink, x, 3 + Math.round(5 * Math.sin((x % 60) / 60 * Math.PI)));
+  for (let i = 0; i < 15; i++) { const x = 5 + i * 12, y = 4 + Math.round(5 * Math.sin((x % 60) / 60 * Math.PI)); r((i + (t >> 2)) % 3 ? [C.lamp, C.red, '#6fc3df'][i % 3] : '#5a5570', x, y, 2, 3); }
+  // 노점 안쪽
+  r(C.ink, 11, 84, 127, 112); r(C.wood, 13, 86, 123, 74);
+  for (let x = 24; x < 136; x += 12) r(C.plank, x, 86, 1, 74);
+  r(C.plank, 13, 104, 123, 5);
+  if (lit) { g.globalAlpha = .16; ell(C.lamp, 28, 124, 15, 15); ell(C.lamp, 120, 124, 15, 15); g.globalAlpha = 1; }
+  const sway = Math.round(Math.sin(t / 5));
+  for (const x of [20, 112]) { r(C.ink, x + 8, 104, 1, 12); g.drawImage(lantern[lit], x + sway, 113); }
+  // 문어 셰프
+  const happy = t < happyUntil, hop = [0, 5, 9, 11, 9, 5, 0, 2, 0][jump] || 0;
+  g.drawImage(octoFrame(happy ? 1 : (t >> 2) & 1, !happy && t % 32 < 2, happy), 42, 111 - hop + Math.round(Math.sin(t / 4)));
+  if (!lit) { g.globalAlpha = .45; r('#0d0f26', 13, 104, 123, 54); g.globalAlpha = 1; }
+  // 계산대
+  r(C.ink, 8, 156, 133, 40); r(C.beam, 9, 157, 131, 4); r('#e6a661', 9, 157, 131, 1);
+  r(C.navy, 12, 162, 125, 28); r(C.navy2, 12, 184, 125, 6); r(C.plank, 12, 190, 125, 5);
+  for (let x = 12; x < 137; x += 5) r('#3d68b0', x, x % 2 ? 184 : 186, 5, 2);
+  r('#e8c37a', 50, 177, 50, 1); for (const x of [60, 74, 88]) { ell(C.cream, x, 177, 5, 5); r('#cdb48a', x - 2, 180, 5, 2); r(C.navy, x - 3, 175, 2); r(C.navy, x - 1, 174, 2); r(C.navy, x + 1, 175, 2); }
+  for (const x of [51, 84]) g.drawImage(tentacle, x, 154 - (hop > 4 ? 3 : 0));
+  // 불판, 김, 소스병
+  r(C.ink, 17, 150, 30, 7); r('#4a4758', 18, 153, 28, 3); for (let i = 0; i < 4; i++) { ell(C.gold, 22 + i * 7, 150, 2, 2); r(C.sauce, 21 + i * 7, 148, 3); }
+  for (let i = 0; i < 3; i++) { const h = (t + i * 7) % 20; g.globalAlpha = .6 * (1 - h / 20); r(C.cream, 23 + i * 8 + Math.round(Math.sin((t + i * 5) / 3)), 145 - h, 2, 3); g.globalAlpha = 1; }
+  r(C.ink, 113, 142, 8, 15); r(C.sauce, 114, 145, 6, 11); r(C.red, 115, 143, 4, 2); r(C.cream, 114, 149, 6, 3);
+  r(C.ink, 123, 142, 8, 15); r('#ffe9a8', 124, 145, 6, 11); r(C.red, 125, 143, 4, 2); r(C.red, 124, 149, 6, 3);
+  // 기둥, 천막
+  for (const x of [12, 132]) { r(C.beam, x, 104, 5, 52); r(C.plank, x + 4, 104, 1, 52); }
+  for (let i = 0; i < 8; i++) {
+    const x = 7 + i * 17, d = Math.round(Math.sin(t / 4 + i * .8) * 1.3), [c, s] = i % 2 ? [C.cream, '#d9c3a0'] : [C.red, C.deep];
+    r(C.ink, x - 1, 83, 19, 20 + d); r(C.ink, x + 1, 103 + d, 15, 4); r(c, x, 84, 17, 18 + d); r(c, x + 2, 102 + d, 13, 3); r(s, x, 98 + d, 17, 3);
+  }
+  // 간판
+  r(C.ink, 21, 55, 106, 30); r(C.lamp, 22, 56, 104, 28); r('#2b1530', 24, 58, 100, 24);
+  for (let i = 0; i < 17; i++) r((i + (t >> 1)) % 2 ? C.red : C.cream, 24 + i * 6, 56, 2, 1);
+  // 깃발
+  r('#b9b7c9', 151, 92, 2, 104); r('#8b889e', 152, 92, 1, 104); r(C.ink, 146, 194, 12, 3); r('#b9b7c9', 151, 92, 21, 1);
+  for (let y = 0; y < 66; y++) {
+    const d = Math.round(Math.sin(t / 3 + y / 9) * 1.4 * y / 66);
+    r(C.ink, 153 + d, 94 + y, 20); r(y < 2 || y > 63 ? C.cream : C.red, 154 + d, 94 + y, 18);
+    if (banner) g.drawImage(banner, 0, y, 18, 1, 154 + d, 94 + y, 18, 1);
+  }
+  drawGuests();
+}
+function step() { t++; if (jump) jump = (jump + 1) % 9; if (!calm) walk(); draw(); }
+draw();
+if (calm) setInterval(() => { if (t < happyUntil) step(); }, 300); // 움직임 줄이기: 눌렀을 때만 갱신
+else setInterval(() => { if (!document.hidden) step(); }, 110);
+
+// 깃발 글자: 픽셀 폰트를 18px 폭에 찍고 반투명 가장자리를 잘라낸다
+function makeBanner() {
+  const c = Object.assign(document.createElement('canvas'), { width: 18, height: 66 }), b = c.getContext('2d');
+  b.font = '12px Galmuri11, monospace'; b.textAlign = 'center'; b.textBaseline = 'alphabetic'; b.fillStyle = C.cream;
+  [...'타코야끼'].forEach((ch, i) => b.fillText(ch, 9, 16 + i * 15));
+  const d = b.getImageData(0, 0, 18, 66);
+  for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 110 ? 255 : 0;
+  b.putImageData(d, 0, 0); banner = c; draw();
+}
+document.fonts.load('12px Galmuri11', '타코야끼').then(makeBanner, makeBanner);
+
+// ───── 상호작용: 문어, 등불 ─────
+const lines = ['어서 와! 배고프지?', '나는 셰프야. 재료 아니야!', `${PARTY.date} ${PARTY.time}!`, `${PARTY.bring}으로 와~`, '아래 철판도 눌러봐!'];
+let line = 0, sayTimer;
+function say(text) {
+  $('#say').textContent = text; clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => $('#say').textContent = '', 2600);
+}
+function cheer(text) { happyUntil = t + 14; if (!calm) jump = 1; say(text); draw(); }
+$('#octo').onclick = () => cheer(lines[line++ % lines.length]);
+$('#awning').onclick = () => { lit ^= 1; say(lit ? '불 켰다!' : '앗, 깜깜해!'); draw(); };
+
+// ───── 상호작용: 타코야끼 굽기 ─────
+const facts = [['언제', PARTY.date], ['몇 시', PARTY.time], ['어디서', PARTY.place], ['누가', PARTY.host], ['준비물', PARTY.bring], ['그리고', '어서 와!']];
+let done = 0;
+facts.forEach(([k, v], i) => {
+  const b = document.createElement('button'), c = Object.assign(document.createElement('canvas'), { width: 29, height: 29 }), s = document.createElement('span');
+  const p = c.getContext('2d'), paint = n => { p.clearRect(0, 0, 29, 29); ballArt[n](brush(p)); };
+  b.className = 'ball'; c.setAttribute('aria-hidden', 'true'); s.textContent = '뒤집기'; b.append(c, s); $('#pan').append(b); paint(0);
+  b.onclick = () => {
+    if (b.classList.contains('flip')) return;
+    b.classList.add('flip');
+    setTimeout(() => paint(1), 250);
+    setTimeout(() => {
+      paint(2);
+      s.innerHTML = '<b></b>'; s.firstChild.textContent = k; s.append(' ', v); b.classList.add('done');
+      $('#count').textContent = `${++done}/6`;
+      if (done === 6) { snow(); setTimeout(openInvite, calm ? 0 : 900); }
+    }, 700);
+  };
+});
+function snow() {
+  if (calm) return;
+  const box = document.createElement('div');
+  for (let i = 0; i < 36; i++) {
+    const f = document.createElement('i'); f.className = 'flake';
+    f.style.cssText = `left:${Math.random() * 100}%;animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random()}s`; box.append(f);
+  }
+  document.body.append(box); setTimeout(() => box.remove(), 5200);
+}
+function openInvite() {
+  $('#invite').hidden = false;
+  $('#invite').focus({ preventScroll: true });
+  $('#invite').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+}
+$('#skip').onclick = openInvite;
+
+// ───── 참석 응답 ─────
+// 명단을 못 받아도 초대장은 그대로 동작한다. 늦게 도착한 첫 명단이 방금 보낸 응답을 덮어쓰지 않게 answered로 막는다
+let answered = false;
+if (PARTY.RSVP_URL) fetch(PARTY.RSVP_URL).then(res => res.json()).then(d => answered || setGuests(d.guests)).catch(() => {});
+const answers = $$('.answers button'), result = $('#result');
+const lock = on => answers.forEach(b => b.disabled = on);
+$('#rsvp').onsubmit = e => e.preventDefault(); // 엔터로 의도치 않게 전송되지 않게
+if (!PARTY.RSVP_URL) { lock(true); result.textContent = `응답 창구 준비 중이에요. ${PARTY.host}에게 직접 알려주세요.`; }
+answers.forEach(b => b.onclick = async () => {
+  const input = $('#name'), name = input.value = input.value.trim();
+  if (!input.reportValidity()) return;
+  lock(true); result.textContent = '보내는 중…';
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+  try {
+    const res = await fetch(PARTY.RSVP_URL, { method: 'POST', body: new URLSearchParams({ name, going: b.value }), signal: stop.signal });
+    const data = await res.json();
+    if (!data.ok) throw new Error('rejected');
+    const yes = b.value === '갈게요';
+    result.textContent = yes ? `접수 완료! ${name}님, 그날 만나요.` : `접수 완료! ${name}님, 다음엔 꼭 만나요.`;
+    answered = true; setGuests(data.guests, yes && name);
+    if (yes) { snow(); setTimeout(() => { $('.scene').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); cheer(`${name}님 온다!`); }, 1500); } // 내 캐릭터가 걸어오는 걸 보여준다
+  } catch {
+    result.textContent = '전송에 실패했어요. 잠시 뒤 다시 눌러주세요.';
+  } finally { clearTimeout(timer); lock(false); }
+});
+</script>
+</body>
+</html>
