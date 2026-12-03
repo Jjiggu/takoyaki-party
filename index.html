@@ -156,6 +156,7 @@ input{width:100%;padding:12px;background:var(--cream);color:var(--ink);border:4p
 // ───── 파티 정보: 여기만 고치면 됨 (카톡 미리보기 문구는 맨 위 og: 태그, 아이폰 캘린더는 party.ics) ─────
 const PARTY = {
   start: '2026-12-18T19:00:00+09:00',
+  end: '2026-12-18T22:00:00+09:00', // 캘린더에만 쓰임
   place: '문정역 마에스트로 아지트',
   map: '문정역마에스트로', // 네이버 지도 검색어
   host: '지훈',
@@ -486,11 +487,11 @@ function openInvite() {
 $('#skip').onclick = openInvite;
 if (saved.opened) $('#invite').hidden = false;
 $('#map').href = `https://map.naver.com/p/search/${encodeURIComponent(PARTY.map)}`;
-// 캘린더: 안드로이드는 Google 캘린더, 나머지는 party.ics. 끝나는 시각은 정해진 게 없어 시작 시각만 넣는다
+// 캘린더: 안드로이드는 Google 캘린더, 나머지는 party.ics
 function calUrl(ua) {
-  const at = start.toISOString().replace(/[-:]|\.\d+/g, ''), page = new URL('.', location.href).href;
+  const at = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ''), page = new URL('.', location.href).href;
   const url = /Android/i.test(ua)
-    ? `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: '타코야끼 홈파티', dates: `${at}/${at}`, location: PARTY.place, details: page })}`
+    ? `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: '타코야끼 홈파티', dates: `${at(PARTY.start)}/${at(PARTY.end)}`, location: PARTY.place, details: page })}`
     : `${page}party.ics`;
   // 카톡 인앱 브라우저는 Google 로그인과 파일 열기를 막을 수 있어 기본 브라우저로 넘긴다
   return /KAKAOTALK/i.test(ua) ? `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}` : url;
