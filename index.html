@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="타코야끼 홈파티에 초대합니다">
 <meta property="og:description" content="12월 18일 금요일 오후 7시, 문어 셰프가 기다려요">
-<meta property="og:image" content="https://jjiggu.github.io/takoyaki-party/og.png">
+<meta property="og:image" content="https://jjiggu.github.io/takoyaki-party/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%23e8344a' d='M2 1h4v1h1v4H1V2h1zM1 6h1v1H1zM3 6h2v1H3zM6 6h1v1H6z'/><path fill='%231a1226' d='M2 3h1v2H2zM5 3h1v2H5z'/></svg>">
@@ -396,7 +396,7 @@ const flakes = Array.from({ length: 26 }, (_, i) => ({ x: (i * 41) % 180, y: (i 
 let gifts = [];
 function sky() {
   if (santa.wait) santa.wait--;
-  else if ((santa.x -= 1.1) < -64) { santa.x = 190; santa.wait = 60 + Math.random() * 90 | 0; }
+  else if ((santa.x -= 1.1) < -64) { santa.x = 190; santa.wait = 20 + Math.random() * 25 | 0; } // 2~5초 쉬고 다시 날아온다
   for (const f of flakes) { f.y += f.v; f.x = (f.x + Math.sin((t + f.y) / 20) * .2 + 180) % 180; if (f.y > 258) f.y = -SKY - 2; }
   for (const gf of gifts) { gf.vy += .3; gf.y += gf.vy; gf.x -= .4; }
   for (const gf of gifts.filter(gf => gf.y >= 232)) {
