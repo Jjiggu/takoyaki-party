@@ -47,6 +47,23 @@ h1{font-size:calc(10*var(--u));text-shadow:calc(.8*var(--u)) calc(.8*var(--u)) 0
 #names{inset:0;overflow:hidden;pointer-events:none}
 #names span{position:absolute;transform:translate(-50%,-100%);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 4px;font-size:12px;line-height:1.25;background:#1a1226cc}
 #names .me{background:var(--gold);color:var(--ink);z-index:1}
+/* 타임테이블 */
+.plan{background:#252a52}
+.plan>p{text-align:center;margin:6px 0 0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 4px 0}
+.tabs button{position:relative;padding:10px 2px 8px;line-height:1.3;background:#3a4070;box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 -4px var(--ink),0 4px var(--ink),inset 0 -4px #2b3058}
+.tabs b{display:block;font-size:18px;color:var(--gold)}
+.tabs span{font-size:13px}
+.tabs [aria-pressed=true]{background:var(--gold);color:var(--ink);box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 -4px var(--ink),0 4px var(--ink),inset 0 -4px #d9a441}
+.tabs [aria-pressed=true] b{color:var(--deep)}
+.tabs .now::after{content:"지금!";position:absolute;top:-14px;right:-8px;background:var(--red);color:var(--cream);font-size:11px;padding:1px 5px;box-shadow:0 0 0 2px var(--ink)}
+.show{position:relative;margin:24px 4px 0;box-shadow:-4px 0 var(--ink),4px 0 var(--ink),0 -4px var(--ink),0 4px var(--ink)}
+.combo{position:absolute;right:8px;top:8px;background:var(--ink);color:var(--gold);padding:2px 8px;font-size:13px}
+#slot h3{margin:20px 0 4px;font-size:20px;line-height:1.35;color:var(--gold)}
+#slot h3 small{display:block;font-size:13px;color:#c9c5d8}
+.drinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.drinks button{padding:6px 10px;font-size:13px;background:#3a4070;box-shadow:inset 0 0 0 2px var(--ink)}
+.drinks .on{background:var(--gold);color:var(--ink)}
 #crowd{background:#3b3650;text-align:center;padding:4px 16px 14px;color:var(--gold)}
 section{padding:28px 20px}
 h2{font-size:24px;line-height:1.3;text-align:center}
@@ -68,7 +85,8 @@ h2{font-size:24px;line-height:1.3;text-align:center}
 dl{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;border-top:4px dotted var(--deep);padding-top:18px}
 dt{color:var(--deep);font-weight:700}
 [data-p=time]{white-space:nowrap}
-h3{font-size:18px;margin-top:22px;padding-top:18px;border-top:4px dotted var(--deep);color:var(--deep)}
+/* 약도 */
+.ticket h3{font-size:18px;margin-top:22px;padding-top:18px;border-top:4px dotted var(--deep);color:var(--deep)}
 .way{position:relative;margin:10px 3px 0;box-shadow:-3px 0 var(--ink),3px 0 var(--ink),0 -3px var(--ink),0 3px var(--ink)}
 .way span{position:absolute;transform:translate(-50%,-50%);font-size:12px;line-height:1.2;white-space:nowrap}
 .way .goal{background:var(--red);color:var(--cream);padding:2px 6px;font-weight:700}
@@ -139,6 +157,16 @@ input{width:100%;padding:12px;background:var(--cream);color:var(--ink);border:4p
         <div class="left"><span data-left-label>파티까지</span> <span data-left></span></div>
       </div>
     </section>
+    <section class="plan" aria-labelledby="plan-title">
+      <h2 id="plan-title">타임 테이블</h2>
+      <p>시간을 눌러봐!</p>
+      <div class="tabs" id="tabs"></div>
+      <div class="show">
+        <canvas id="tt" width="160" height="100" aria-hidden="true"></canvas>
+        <span class="combo" id="combo" hidden></span>
+      </div>
+      <div id="slot" aria-live="polite"><h3></h3><p></p><div class="drinks" id="drinks" hidden></div></div>
+    </section>
     <form id="rsvp">
       <h2>올 수 있어?</h2>
       <label for="name">이름 (내 캐릭터 위에 보여요)</label>
@@ -164,6 +192,22 @@ const PARTY = {
   note: '원룸이라 공간이 협소하니 참고 부탁드립니다.',
   RSVP_URL: 'https://script.google.com/macros/s/AKfycbzI53idXkl7OAjm5P0S9y5UwYoQW4zwuEMMlHvMN_R1mtCXbZelFkcYPsdkIEe5DPowoQ/exec', // rsvp.gs를 웹 앱으로 배포한 주소 (https://script.google.com/macros/s/…/exec)
 };
+const PLAN = [
+  { at: '19:00', until: '20:00', tab: '타코야끼', title: '타코야끼 타이쿤 & 푸파', desc: '같이 굽고, 뒤집고, 배 터지게 먹어요.' },
+  { at: '20:00', until: '21:30', tab: '보드게임', title: '보드게임', desc: '미스터리 파티 시리즈 〈구두룡 저택의 살인〉. 저택에서 벌어진 사건의 범인을 찾아요.' },
+  { at: '21:30', until: '', tab: '홈 바', title: '홈 바 오픈', desc: '마시고 싶은 술을 눌러봐요. 이 밖에도 더 있어요!' },
+];
+// 술: [이름, 병 모양, 병 색, 술 색, 라벨 색, 마개 색, 잔]
+const DRINKS = [
+  ['발렌타인 17년', 'square', '#3b2a1a', '#b8651f', '#efe2c4', '#c9a227', 'rocks'],
+  ['발베니 12년', 'round', '#8a5a2a', '#c8782a', '#f3ead2', '#7a1f2a', 'rocks'],
+  ['발베니 14년', 'round', '#7a4a1e', '#d08a3a', '#d9b98a', '#3b2a1a', 'rocks'],
+  ['유자술', 'short', '#e9c43a', '#f2c94c', '#fff3dc', '#3f7f4a', 'shot'],
+  ['하이볼', 'can', '#e8b04a', '#f5d58a', '#fff3dc', '#c9ccd6', 'tall'],
+  ['봄베이 사파이어', 'square', '#3d7fc4', '#bfe3f7', '#d9e8f5', '#2a4a7a', 'gin'],
+  ['맥주', 'long', '#6b3a14', '#f0b030', '#fff3dc', '#c9a227', 'mug'],
+  ['와인', 'long', '#21402a', '#8e1b3a', '#efe2c4', '#7a1229', 'wine'],
+];
 
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -329,6 +373,51 @@ function drawGuests() {
   drawFoods();
 }
 
+// ───── 연말 하늘: 산타 썰매(달 앞을 지나 간판 뒤로), 눈, 선물 ─────
+const santaArt = [0, 1].map(f => sprite(60, 22, ({ r }) => {
+  const fur = '#9a6234', horn = '#5a3418', gold = C.lamp;
+  r(gold, 6, 11, 36, 1); // 고삐
+  for (const [o, rudolph] of [[1, 1], [19, 0]]) {
+    r(fur, o + 5, 10, 12, 5); r(fur, o + 1, 7, 6, 4); r(fur, o + 4, 9, 3, 3); r(C.ink, o + 3, 8);
+    r(rudolph ? (f ? '#ff3b3b' : '#ff9a9a') : horn, o, 9, 2, 2);
+    r(horn, o + 3, 3, 1, 4); r(horn, o + 1, 4, 2, 1); r(horn, o + 5, 2, 1, 5); r(horn, o + 6, 3, 2, 1); r(C.cream, o + 17, 10, 1, 2);
+    if (f) { r(fur, o + 5, 15, 1, 3); r(fur, o + 7, 15, 1, 2); r(fur, o + 14, 15, 1, 3); r(fur, o + 16, 15, 1, 2); }
+    else { r(fur, o + 4, 15, 2, 1); r(fur, o + 3, 16, 1, 2); r(fur, o + 15, 15, 2, 1); r(fur, o + 17, 16, 1, 2); }
+  }
+  r('#3f7f5a', 53, 1, 5, 6); r(gold, 54, 5, 3, 1);                                   // 선물 자루
+  r(C.red, 44, 6, 8, 6); r(C.red, 41, 8, 4, 2); r('#3a2f4a', 40, 9, 2, 1);             // 산타 몸, 팔
+  r(C.red, 45, 1, 5, 2); r(C.red, 50, 2, 2, 1); r(C.cream, 52, 2); r(C.cream, 44, 3, 6, 1); // 모자
+  r('#ffd9b3', 45, 4, 4, 2); r(C.ink, 45, 4); r(C.cream, 44, 6, 6, 2); r(C.cream, 45, 8, 4, 1); // 얼굴, 수염
+  r(C.red, 40, 11, 16, 6); r(C.red, 52, 6, 5, 11); r(C.red, 38, 10, 3, 3); r(C.deep, 40, 15, 16, 2); r(gold, 40, 11, 12, 1); // 썰매
+  r(gold, 37, 19, 21, 1); r(gold, 36, 18); r(gold, 42, 17, 1, 2); r(gold, 52, 17, 1, 2);
+}));
+const santa = { x: 150, wait: calm ? 0 : 15 };
+if (calm) santa.x = 96;
+const santaY = () => Math.round(36 + 22 * ((santa.x + 30 - 90) / 100) ** 2 + (calm ? 0 : Math.sin(t / 3)));
+const flakes = Array.from({ length: 22 }, (_, i) => ({ x: (i * 41) % 180, y: (i * 67) % 258, v: .3 + (i % 3) * .15 }));
+let gifts = [];
+function sky() {
+  if (santa.wait) santa.wait--;
+  else if ((santa.x -= 1.1) < -64) { santa.x = 190; santa.wait = 60 + Math.random() * 90 | 0; }
+  for (const f of flakes) { f.y += f.v; f.x = (f.x + Math.sin((t + f.y) / 20) * .2 + 180) % 180; if (f.y > 258) f.y = -2; }
+  for (const gf of gifts) { gf.vy += .3; gf.y += gf.vy; gf.x -= .4; }
+  for (const gf of gifts.filter(gf => gf.y >= 232)) {
+    const p = guests.filter(p => Math.abs(p.x + 13 - gf.x) < 34).sort((a, b) => Math.abs(a.x + 13 - gf.x) - Math.abs(b.x + 13 - gf.x))[0];
+    if (p) react(p, '선물이다!');
+  }
+  gifts = gifts.filter(gf => gf.y < 232);
+}
+function drawSanta() {
+  if (santa.wait || santa.x > 182) return;
+  const x = Math.round(santa.x), y = santaY();
+  if (!calm) for (let i = 0; i < 5; i++) if ((t + i) % 3) r(i % 2 ? C.lamp : C.cream, x + 60 + i * 5, y + 12 + (i % 2) * 2);
+  g.drawImage(santaArt[calm ? 0 : (t >> 1) & 1], x, y);
+}
+function drawSnowAndGifts() {
+  if (!calm) flakes.forEach((f, i) => r(i % 4 ? '#ffffffb0' : C.cream, Math.round(f.x), Math.round(f.y), i % 5 ? 1 : 2, i % 5 ? 1 : 2));
+  for (const gf of gifts) { const x = Math.round(gf.x), y = Math.round(gf.y); r(C.ink, x - 4, y - 4, 9, 9); r(C.red, x - 3, y - 3, 7, 7); r(C.lamp, x, y - 3, 1, 7); r(C.lamp, x - 3, y, 7, 1); r(C.lamp, x - 2, y - 5, 2, 1); r(C.lamp, x + 1, y - 5, 2, 1); }
+}
+
 // ───── 포장마차 장면 ─────
 const g = $('#stage').getContext('2d'), { r, ell } = brush(g);
 const bg = Object.assign(document.createElement('canvas'), { width: 180, height: 258 });
@@ -352,6 +441,7 @@ function draw() {
   // 꼬마전구
   for (let x = 0; x < 180; x++) r(C.ink, x, 3 + Math.round(5 * Math.sin((x % 60) / 60 * Math.PI)));
   for (let i = 0; i < 15; i++) { const x = 5 + i * 12, y = 4 + Math.round(5 * Math.sin((x % 60) / 60 * Math.PI)); r((i + (t >> 2)) % 3 ? [C.lamp, C.red, '#6fc3df'][i % 3] : '#5a5570', x, y, 2, 3); }
+  drawSanta(); // 노점보다 먼저 그려서 간판 뒤로 지나간다
   // 노점 안쪽
   r(C.ink, 11, 84, 127, 112); r(C.wood, 13, 86, 123, 74);
   for (let x = 24; x < 136; x += 12) r(C.plank, x, 86, 1, 74);
@@ -390,9 +480,15 @@ function draw() {
     r(C.ink, 153 + d, 94 + y, 20); r(y < 2 || y > 63 ? C.cream : C.red, 154 + d, 94 + y, 18);
     if (banner) g.drawImage(banner, 0, y, 18, 1, 154 + d, 94 + y, 18, 1);
   }
+  drawSnowAndGifts();
   drawGuests();
 }
-function step() { t++; if (jump) jump = (jump + 1) % 9; if (!calm) walk(); draw(); }
+function step() {
+  t++; if (jump) jump = (jump + 1) % 9;
+  if (!calm) { walk(); sky(); }
+  draw();
+  if (!$('#invite').hidden) { drawWay(); drawPlan(); }
+}
 draw();
 if (calm) setInterval(() => { if (t < happyUntil) step(); }, 300); // 움직임 줄이기: 눌렀을 때만 갱신
 else setInterval(() => { if (!document.hidden) step(); }, 110);
@@ -420,21 +516,150 @@ function drawWay() {
   for (let y = 0; y < 104; y++) { r('#f3cf7a', west(y), y, 36); if (y % 8 < 5) r('#e6397a', west(y) + 17, y, 3); }
   // 아지트 건물
   r(C.ink, 106, 34, 38, 35); r(C.navy, 107, 35, 36, 33); r(C.red, 107, 35, 36, 3);
-  for (let y = 41; y < 58; y += 6) for (let x = 110; x < 140; x += 6) r((x + y) % 4 && (x * 3 + y + (t >> 4)) % 7 ? C.lamp : C.navy2, x, y, 3, 3);
+  for (let y = 41; y < 58; y += 6) for (let x = 110; x < 140; x += 6) r((x + y) % 4 && (x * 3 + y + (t >> 5)) % 7 ? C.lamp : C.navy2, x, y, 3, 3);
   r(C.cream, 109, 62, 14, 4); r('#7bd389', 126, 62, 14, 4);
-  const b = (t >> 2) % 2; r(C.red, 122, 28 + b, 5, 2); r(C.red, 123, 30 + b, 3); r(C.red, 124, 31 + b);
+  const b = (t >> 3) % 2; r(C.red, 122, 28 + b, 5, 2); r(C.red, 123, 30 + b, 3); r(C.red, 124, 31 + b);
   // 2번 출구에서 걸어가는 길
-  for (let i = 0; i < 8; i++) r((i - (t >> 1)) % 4 ? C.deep : C.lamp, 99 + i * 4, 71, 2, 2);
+  for (let i = 0; i < 8; i++) r((i - (t >> 2)) % 4 ? C.deep : C.lamp, 99 + i * 4, 71, 2, 2);
   for (const [n, x, y] of [[4, 42, 28], [1, 86, 34], [3, 64, 86], [2, 95, 65]]) {
     ell(C.ink, x, y, 6, 6); ell(n === 2 ? C.lamp : '#cfc8bb', x, y, 5, 5);
     [...digits[n]].forEach((d, i) => +d && r(C.ink, x - 1 + i % 3, y - 2 + (i / 3 | 0)));
   }
 }
 drawWay();
-if (!calm) setInterval(() => { if (!document.hidden && !$('#invite').hidden) drawWay(); }, 220);
+
+// ───── 타임테이블: 시간대를 누르면 그 순서에 맞는 장면이 움직인다 ─────
+const tt = $('#tt').getContext('2d'), T = brush(tt);
+const day = PARTY.start.slice(0, 10), slotAt = PLAN.map(p => new Date(`${day}T${p.at}:00+09:00`));
+let slot = 0, eaten = 0, drink = 0, picked = false, pourAt = 0;
+const bottles = DRINKS.map(([, shape, glass, liquid, label, cap]) => sprite(14, 28, ({ r }) => {
+  const shine = '#ffffff55';
+  if (shape === 'can') { r('#c9ccd6', 3, 9, 8, 2); r(glass, 3, 11, 8, 14); r(label, 3, 15, 8, 3); r('#c9ccd6', 3, 25, 8, 1); r(shine, 4, 11, 1, 14); return; }
+  if (shape === 'short') { r(cap, 5, 9, 4, 2); r(glass, 5, 11, 4, 3); r(glass, 2, 14, 10, 12); r(liquid, 3, 15, 8, 10); r(label, 3, 18, 8, 4); r(shine, 3, 15, 1, 9); return; }
+  if (shape === 'long') { r(cap, 6, 1, 2, 3); r(glass, 6, 4, 2, 7); r(glass, 4, 11, 6, 2); r(glass, 3, 13, 8, 13); r(label, 3, 17, 8, 5); r(shine, 4, 13, 1, 11); return; }
+  const round = shape === 'round';
+  r(cap, 5, 1, 4, 2); r(glass, 5, 3, 4, 7); r(glass, round ? 3 : 2, 10, round ? 8 : 10, 2); r(glass, 2, 12, 10, 14);
+  r(liquid, 3, 13, 8, 12); r(label, 3, 16, 8, 5); r(shine, 3, 12, 1, 12);
+}));
+function select(i) {
+  slot = i; eaten = 0; pourAt = t; picked = false;
+  $$('#tabs button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  const p = PLAN[i];
+  $('#slot h3').innerHTML = '<small></small>'; $('#slot small').textContent = p.until ? `${p.at} – ${p.until}` : `${p.at}부터`; $('#slot h3').append(p.title);
+  $('#slot p').textContent = p.desc;
+  $('#drinks').hidden = i !== 2;
+  $('#combo').hidden = i !== 0 || calm;
+  $('#combo').textContent = '냠 ×0';
+  drawPlan();
+}
+// 파티 당일에는 지금 진행 중인 순서에 '지금!' 표시
+function markNow() {
+  const n = Date.now(), live = n - start < 12 * 3600e3 ? slotAt.findLastIndex(d => n >= d) : -1;
+  $$('#tabs button').forEach((b, k) => b.classList.toggle('now', k === live));
+  return live;
+}
+PLAN.forEach((p, i) => {
+  const b = document.createElement('button'); b.type = 'button';
+  b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = p.at; b.lastChild.textContent = p.tab;
+  b.onclick = () => select(i); $('#tabs').append(b);
+});
+DRINKS.forEach(([name], i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = name;
+  b.onclick = () => { drink = i; picked = true; pourAt = t; drawPlan(); };
+  $('#drinks').append(b);
+});
+select(Math.max(markNow(), 0));
+setInterval(markNow, 30000);
+
+function drawTako() {
+  const { r, ell } = T;
+  r('#2b1d2e', 0, 0, 160, 100); r('#3a2433', 0, 0, 160, 76); for (let x = 9; x < 160; x += 14) r('#2f1d2a', x, 0, 1, 76);
+  for (let i = 0; i < 14; i++) { const x = 4 + i * 12, y = 4 + Math.round(3 * Math.sin(i * 1.3)); r(C.ink, x, y - 1, 1, 1); r((i + (t >> 2)) % 3 ? [C.lamp, C.red, '#6fc3df'][i % 3] : '#5a5570', x - 1, y, 3, 3); }
+  const k = (t % 14) / 14, bounce = !calm && t % 14 < 3 ? 2 : 0;
+  tt.save(); tt.translate(141, 47 - bounce); tt.scale(-1, 1); tt.drawImage(guestFrames[[13, 0]] ||= guestArt(13, 0), 0, 0); tt.restore();
+  r(C.wood, 0, 76, 160, 24); r(C.beam, 0, 76, 160, 2);
+  r(C.ink, 8, 46, 82, 28); r('#4a4758', 9, 47, 80, 26); r(C.ink, 90, 56, 16, 7); r('#6b5a4a', 90, 57, 15, 5);
+  for (let j = 0; j < 8; j++) {
+    const x = 19 + (j % 4) * 20, y = 54 + (j >> 2) * 12, s = ((t >> 3) + j * 5) % 12, stage = s < 4 ? 0 : s < 8 ? 1 : 2, flip = !calm && j === (t >> 2) % 8, ry = flip ? 2 : 4;
+    ell('#17151f', x, y, 6, 5);
+    ell(stage ? C.crust : C.batter, x, y, 5, ry);
+    if (stage) ell(C.gold, x - 1, y - 1, 4, ry - 1); else { r(C.red, x - 1, y - 1, 3, 2); r(C.green, x + 3, y + 1); }
+    if (stage === 2) { r(C.sauce, x - 3, y - ry, 6, 2); r(C.cream, x - 2, y - ry + 1); r(C.cream, x + 1, y - ry); r(C.green, x, y - ry); }
+    if (flip) { r('#e8c37a', x + 4, y - 13, 1, 12); r('#ffd9b3', x + 3, y - 16, 3, 3); }
+  }
+  for (let i = 0; i < 3; i++) { const h = (t + i * 7) % 18; tt.globalAlpha = .55 * (1 - h / 18); r(C.cream, 26 + i * 22 + Math.round(Math.sin((t + i * 4) / 3)), 42 - h, 2, 3); tt.globalAlpha = 1; }
+  // 푸파: 철판에서 날아온 타코야끼를 받아먹는다
+  ell(C.cream, 126, 79, 14, 3); for (const [x, y] of [[120, 76], [128, 76], [124, 73]]) { ell(C.ink, x, y, 4, 4); ell(C.gold, x, y, 3, 3); r(C.sauce, x - 2, y - 3, 4, 2); }
+  if (!calm) { const x = Math.round(78 + 46 * k), y = Math.round(52 + (63 - 52) * k - Math.sin(k * Math.PI) * 18); ell(C.ink, x, y, 4, 4); ell(C.gold, x, y, 3, 3); r(C.sauce, x - 2, y - 3, 4, 2); }
+  if (!calm && t % 14 === 13) $('#combo').textContent = `냠 ×${++eaten}`;
+}
+function drawMystery() {
+  const { r, ell } = T, flash = !calm && t % 50 < 2, ink = flash ? '#efe8d0' : '#1f4d2e', bgc = flash ? '#1f4d2e' : '#ece4c8', mid = flash ? '#9cc39a' : '#8fb08a';
+  r(bgc, 0, 0, 160, 100); for (let i = 0; i < 40; i++) r(mid, (i * 53) % 160, (i * 37) % 100);
+  const arm = (side, k) => {
+    let x = 80 + side * 5, y = 90 - k * 11, a = -.35 + k * .25;
+    for (let i = 0; i < 19; i++) {
+      a += .1 + .07 * Math.sin(t / 5 + k * 2 + i / 4 + side);
+      x += side * Math.cos(a) * 2.4; y -= Math.sin(a) * 2.4;
+      const rad = Math.max(1, 4.6 - i * .22 | 0), px = Math.round(x), py = Math.round(y);
+      ell(ink, px, py, rad, rad); if (i % 3 === 1 && rad > 1) r(bgc, px, py + 1);
+    }
+  };
+  for (const k of [0, 2]) { arm(-1, k); arm(1, k); }
+  for (let y = 10; y < 22; y++) { const h = (y - 10) * .55 | 0; r(ink, 80 - h, y, 2 * h + 1, 1); }
+  r(ink, 80, 4, 1, 6); r(ink, 81, 4, 3, 2);
+  for (let y = 22; y < 92; y++) { const h = 5 + ((y - 22) * .1 | 0); r(ink, 80 - h, y, 2 * h + 1, 1); }
+  for (const [x, y] of [[80, 30], [78, 48], [82, 64]]) r(flash ? bgc : (x + (t >> 3)) % 5 ? '#f2d26b' : mid, x - 1, y, 3, 4);
+  r(bgc, 78, 82, 5, 10); r(bgc, 79, 81, 3, 1);
+  arm(-1, 1); arm(1, 1); // 앞쪽 다리는 탑을 감싸듯 앞에
+  ell(ink, 80, 100, 70, 7);
+  const q = (x, y) => { for (const [dx, dy, w, h] of [[1, 0, 3, 1], [0, 1, 1, 1], [4, 1, 1, 2], [2, 3, 2, 1], [2, 4, 1, 1], [2, 6, 1, 1]]) r(ink, x + dx, y + dy, w, h); };
+  if ((t >> 3) % 2 || calm) q(22, 22 + ((t >> 2) % 2)); if ((t >> 3) % 2 === 0 || calm) q(132, 30 + ((t >> 2) % 2));
+  if (flash) for (const [x, y, w] of [[134, 0, 2], [131, 6, 3], [133, 12, 2], [129, 18, 3], [131, 24, 2]]) r(ink, x, y, w, 6);
+  const mx = calm ? 40 : Math.round((t * 1.4) % 220) - 30, my = 80 + (calm ? 0 : Math.round(Math.sin(t / 5) * 2));
+  for (let i = 0; i < 5; i++) r(ink, mx + 4 + i, my + 4 + i, 2, 2);
+  ell(ink, mx, my, 6, 6); ell(bgc, mx, my, 4, 4); r(flash ? ink : '#ffffff', mx - 2, my - 2);
+}
+const BAR = { B: '110101110101110', A: '010101111101101', R: '110101110101101' };
+function cup(kind, level, color) {
+  const { r, ell } = T, x = 80, base = 84, rim = '#b9b2d6';
+  if (kind === 'wine') {
+    r(rim, x - 4, base - 1, 9, 1); r(rim, x, base - 8, 1, 7); ell(rim, x, base - 13, 6, 5); ell('#3b3155', x, base - 13, 5, 4);
+    const h = Math.round(4 * level); if (h) for (let y = 0; y < h; y++) r(color, x - 4 + (y > 2 ? 1 : 0), base - 10 - y, 9 - (y > 2 ? 2 : 0), 1);
+    return;
+  }
+  const [w, h] = { rocks: [14, 10], shot: [8, 8], tall: [10, 18], gin: [10, 18], mug: [12, 14] }[kind];
+  const left = x - (w >> 1), top = base - h;
+  r(rim, left - 1, top, w + 2, h + 1); r('#3b3155', left, top, w, h); r('#ffffff26', left, top, w, h);
+  const fill = Math.round((h - 2) * level); r(color, left, base - fill, w, fill);
+  if (kind === 'mug') { r(rim, left + w + 1, top + 3, 3, 8); r('#3b3155', left + w + 1, top + 5, 2, 4); if (level > .6) r(C.cream, left, base - fill - 2, w, 3); }
+  if ((kind === 'tall' || kind === 'gin' || kind === 'rocks') && level > .3) { r('#e8f4ff', left + 1, base - fill + 1, 3, 3); if (kind !== 'rocks') r('#e8f4ff', left + 5, base - fill + 5, 3, 3); }
+  if ((kind === 'tall' || kind === 'gin' || kind === 'mug') && level > .5 && !calm) for (let i = 0; i < 3; i++) r('#ffffffaa', left + 2 + i * 3, base - 2 - ((t * 1.5 + i * 5) % (fill - 2 || 1)), 1, 1);
+  if (kind === 'tall' && level === 1) { ell(C.ink, left + w, top + 1, 3, 3); ell(C.lamp, left + w, top + 1, 2, 2); }
+  if (kind === 'gin' && level === 1) { ell(C.ink, left + w, top + 1, 3, 3); ell('#7bd389', left + w, top + 1, 2, 2); }
+}
+function drawBar() {
+  const { r } = T;
+  r('#1d1430', 0, 0, 160, 100); for (let y = 0; y < 84; y += 6) for (let x = (y / 6 % 2) * 6; x < 160; x += 12) r('#241a3c', x, y, 10, 2);
+  const on = calm || t % 37 > 2;
+  if (on) { tt.globalAlpha = .18; r('#ff5fa2', 58, 2, 44, 16); tt.globalAlpha = 1; }
+  [...'BAR'].forEach((c, n) => [...BAR[c]].forEach((d, i) => +d && r(on ? '#ff8fc0' : '#5a3a5a', 67 + n * 9 + (i % 3) * 2, 5 + (i / 3 | 0) * 2, 2, 2)));
+  r('#2e2350', 2, 18, 156, 32); tt.globalAlpha = .35; r('#ffd166', 2, 46, 156, 4); tt.globalAlpha = 1;
+  r('#6e3f1e', 2, 50, 156, 3); r('#4a2a12', 2, 53, 156, 1);
+  if (!picked && !calm && t - pourAt > 42) { drink = (drink + 1) % DRINKS.length; pourAt = t; }
+  $$('#drinks button').forEach((b, i) => { b.classList.toggle('on', i === drink); b.setAttribute('aria-pressed', picked && i === drink); });
+  bottles.forEach((art, i) => { if (i !== drink) tt.drawImage(art, 4 + i * 19, 22); else { tt.globalAlpha = .25; tt.drawImage(art, 4 + i * 19, 22); tt.globalAlpha = 1; } });
+  r('#5a3418', 0, 84, 160, 16); r(C.wood, 0, 84, 160, 3); r(C.beam, 0, 84, 160, 1);
+  const [, , , liquid, , , kind] = DRINKS[drink], level = calm ? 1 : Math.min(1, Math.max(0, (t - pourAt - 3) / 16));
+  if (level < 1) r(liquid, 80, 60, 1, kind === 'wine' ? 12 : 84 - 60 - 4);
+  if (level < 1 || calm) { tt.save(); tt.translate(79, 52); tt.rotate(-Math.PI / 2); tt.drawImage(bottles[drink], -14, 0); tt.restore(); }
+  cup(kind, level, liquid);
+  if (level === 1 && !calm && (t >> 1) % 2) for (const [x, y] of [[66, 62], [94, 60], [70, 52]]) { r(C.lamp, x, y - 1, 1, 3); r(C.lamp, x - 1, y, 3, 1); }
+}
+function drawPlan() { [drawTako, drawMystery, drawBar][slot](); }
 
 // ───── 상호작용: 문어, 등불 ─────
-const lines = ['어서 와! 배고프지?', '나는 셰프야. 재료 아니야!', `${PARTY.date} ${PARTY.time}!`, `${PARTY.bring}으로 와~`, '아래 철판도 눌러봐!'];
+const lines = ['어서 와! 배고프지?', '나는 셰프야. 재료 아니야!', `${PARTY.date} ${PARTY.time}!`, `${PARTY.bring}으로 와~`, '아래 철판도 눌러봐!', '하늘에 산타도 눌러봐!', '9시 반엔 홈 바 오픈!'];
 let line = 0, sayTimer;
 function say(text) {
   $('#say').textContent = text; clearTimeout(sayTimer);
@@ -444,7 +669,12 @@ function cheer(text) { happyUntil = t + 14; if (!calm) jump = 1; say(text); draw
 $('#octo').onclick = () => { cheer(lines[line++ % lines.length]); toss(); };
 const chat = ['반가워!', '배고파~', '한 알만 줘!', '언제 시작해?', '맛있는 냄새!'];
 $('#stage').onclick = e => {
-  const x = e.offsetX / e.target.clientWidth * 180, y = e.offsetY / e.target.clientHeight * 258;
+  const x = e.offsetX / e.target.clientWidth * 180, y = e.offsetY / e.target.clientHeight * 258, sy = santaY();
+  if (!santa.wait && x > santa.x && x < santa.x + 60 && y > sy - 4 && y < sy + 24) {
+    say('산타: 호호호! 메리 크리스마스!');
+    if (!calm) gifts.push({ x: santa.x + 54, y: sy + 6, vy: -1.5 });
+    return;
+  }
   const hit = guests.filter(p => Math.abs(p.x + 13 - x) < 15 && y > p.y - 46 && y < p.y + 2).sort((a, b) => b.y - a.y)[0]; // 겹치면 앞사람
   if (hit) react(hit, chat[Math.random() * chat.length | 0]);
 };
